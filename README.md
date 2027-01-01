@@ -4,6 +4,12 @@ Run AI agents like a factory: cheap models do small, standardized jobs at each
 station, strict schemas make every output an interchangeable part, and a stronger
 "manager" model inspects samples and can **stop the whole line** when quality drops.
 
+[![Tests](https://github.com/bradenlocsin/agent-assembly-line/actions/workflows/tests.yml/badge.svg)](https://github.com/bradenlocsin/agent-assembly-line/actions/workflows/tests.yml)
+
+The idea came from my management class. I wanted to see if the way Ford and Toyota ran factories works
+for AI agents. Built with Claude Code, under my direction. So far I can't say the line beats one cheap
+model doing the whole job ([first results](#first-real-test)).
+
 It's Frederick Taylor + Henry Ford + Toyota, applied to Claude:
 
 | Factory idea | In this repo |
@@ -148,8 +154,8 @@ whole job. **It is a simulation:** failure rates, token counts and latencies com
 - The line costs about half as much as a single Sonnet doing everything, mostly because Haiku,
   not Sonnet, reads the web-search results.
 - The line is *not* measurably better than a single Haiku doing everything: they come out about
-  the same on cost and success rate. Whether splitting the job improves output **quality** is
-  unknown until it's tested on real runs.
+  the same on cost and success rate. Quality needs real runs, and the first one is
+  [below](#first-real-test).
 - Web-search fees (~$0.02/item) are about 80% of the line's cost, so cutting searches matters
   more than model choice.
 
@@ -157,11 +163,25 @@ Replace the assumptions with numbers from your own `ledger.jsonl` to make the co
 **That benchmark has known biases in the line's favor.** See the list in
 `experiments/quality/PROTOCOL.md`; don't cite it as evidence that the line is better.
 
+## First real test
+
+On November 10, 2026 I ran three setups on the same 3 made-up businesses: one Haiku, one Sonnet, and
+the assembly line. That made 9 sales emails. I graded them without knowing which setup wrote which.
+
+- I'd send 4 of the 9. I rejected 5, mostly for being too generic or not professional enough.
+- The line cost about 4.7 times as much per business as one Haiku ($0.0045 vs $0.0010). One Sonnet cost
+  $0.0134. The whole test cost about 6 cents.
+- 3 businesses is too few to pick a winner. A 20-business run is waiting for me to grade it.
+
+My scores and notes are in
+[`pilot-2026-11-10-reviews.csv`](experiments/quality/results/pilot-2026-11-10-reviews.csv), exactly as I
+wrote them. The setup names aren't in that file yet.
+
 ## Quality experiment (blind, pre-registered)
 
 `experiments/quality/` tests whether the line actually beats one model doing the whole job:
 single Haiku vs single Sonnet vs the assembly line, on 20 fixed leads with evidence packets,
-scored by a blind human reviewer. Start with `PROTOCOL.md`. Commands:
+scored by a person who can't see which setup wrote what. Start with `PROTOCOL.md`. Commands:
 
 ```bash
 python experiments/quality/exp.py estimate --leads 3     # free: cost ceiling
@@ -200,4 +220,4 @@ credits) or 403 (key spending limit) stops the line on the first call.
 ## Notes
 
 - The web search tool version is set in `.env` (`WEB_SEARCH_TOOL_VERSION`). If the API rejects it, update it from the docs.
-- Run `pytest` to check that everything still works after changes. The tests use the mock client.
+- Run `pytest` to check that everything still works after changes. The tests never call a real model.
